@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0, viewport-fit=cover">
+    <title>NAKUR SYSTEM</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        :root {
+            --black: #000000;
+            --white: #ffffff;
+            --gray-50: #f5f5f7;
+            --gray-100: #e5e5e7;
+            --gray-200: #d2d2d7;
+            --gray-300: #a1a1a6;
+            --gray-400: #86868b;
+            --gray-500: #6e6e73;
+            --gray-600: #515154;
+            --gray-700: #424245;
+            --gray-800: #1d1d1f;
+            --gray-900: #0a0a0a;
+            --blue: #007aff;
+            --blue-dark: #0051d5;
+            --blue-light: #5ac8fa;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes spring {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(0.98);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) scale(1);
+            }
+            50% {
+                transform: translateY(-8px) scale(1.02);
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(0, 122, 255, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(0, 122, 255, 0.5);
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', sans-serif;
+            background: var(--black);
+            color: var(--white);
+            line-height: 1.47;
+            padding: 0;
+            margin: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            touch-action: pan-y;
+        }
+
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--black) 0%, var(--gray-900) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .loading-container {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loading-image {
+            width: 100%;
+            height: 100%;
+            border-radius: 28px;
+            object-fit: cover;
+            animation: float 2.5s ease-in-out infinite, glow 2s ease-in-out infinite;
+            border: 2px solid var(--blue);
+            box-shadow: 0 0 40px rgba(0, 122, 255, 0.4);
+        }
+
+        .loading-spinner {
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            border: 3px solid rgba(0, 122, 255, 0.1);
+            border-top-color: var(--blue);
+            border-radius: 50%;
+            animation: rotate 1s linear infinite;
+        }
+
+        .loading-text {
+            color: var(--gray-400);
+            font-size: 15px;
+            font-weight: 500;
+            margin-top: 24px;
+            letter-spacing: 0.3px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .container {
+            width: 100%;
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 0.5px solid rgba(255, 255, 255, 0.1);
+            padding: 16px 20px;
+            padding-top: calc(16px + env(safe-area-inset-top, 0px));
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--white);
+            text-align: center;
+            letter-spacing: -0.8px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            padding: 20px;
+            padding-top: 24px;
+            background: var(--black);
+            border-bottom: 0.5px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 14px 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 0.5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: var(--white);
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .tab:active::before {
+            left: 100%;
+        }
+
+        .tab:active {
+            transform: scale(0.97);
+        }
+
+        .tab.active {
+            background: rgba(0, 122, 255, 0.15);
+            border-color: var(--blue);
+            color: var(--white);
+            box-shadow: 0 0 20px rgba(0, 122, 255, 0.2);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px;
+            animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .search-section {
+            margin-bottom: 24px;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            width: 20px;
+            height: 20px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .search-icon::before {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--gray-400);
+            border-radius: 50%;
+            top: 0;
+            left: 0;
+        }
+
+        .search-icon::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 2px;
+            background: var(--gray-400);
+            transform: rotate(45deg);
+            bottom: 2px;
+            right: 0;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 0.5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 17px;
+            color: var(--white);
+            outline: none;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+        }
+
+        .search-input:focus {
+            border-color: var(--blue);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
+        }
+
+        .search-input::placeholder {
+            color: var(--gray-400);
+        }
+
+        .search-results {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 16px;
+            max-height: 320px;
+            overflow-y: auto;
+            display: none;
+            border: 0.5px solid rgba(255, 255, 255, 0.1);
+            margin-top: 12px;
+            animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .search-results.active {
+            display: block;
+        }
+
+        .search-result-item {
+            padding: 16px;
+            border-bottom: 0.5px solid rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .search-result-item:active {
+            background: rgba(255, 255, 255, 0.05);
+            transform: scale(0.98);
+        }
+
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: rgba(0, 122, 255, 0.15);
+            color: var(--blue);
+            border: 0.5px solid var(--blue);
+        }
+
+        .btn-primary:active {
+            background: rgba(0, 122, 255, 0.25);
+        }
+
+        .btn-positive {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--white);
+            border: 0.5px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-positive::before {
+            content: '';
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--blue);
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .btn-positive::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 10px;
+            border: 2px solid var(--blue);
+            border-top: none;
+            border-left: none;
+            transform: rotate(45deg);
+            left: 6px;
+            top: 4px;
+        }
+
+        .btn-negative {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--white);
+            border: 0.5px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-negative::before {
+            content: '';
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--gray-400);
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .btn-negative::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 2px;
+            background: var(--gray-400);
+            left: 3px;
+            top: 8px;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--white);
+            border: 0.5px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:active {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .top-section {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .top-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border-radius: 20px;
+            padding: 24px;
+            border: 0.5px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .top-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--blue), var(--blue-light));
+        }
+
+        .top-card h2 {
+            color: var(--white);
+            margin-bottom: 20px;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .top-card h2::before {
+            content: '';
+            width: 4px;
+            height: 22px;
+            background: var(--blue);
+            border-radius: 2px;
+        }
+
+        .top-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 0.5px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .top-item:active {
+            transform: scale(0.98);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .top-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .top-item .rank {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--blue);
+            min-width: 36px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rank-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: 4px;
+            font-size: 16px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-link {
+            color: var(--gray-400);
+            text-decoration: none;
+            font-size: 14px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: block;
+        }
+
+        .rating-badge {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .rating-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--white);
+        }
+
+        .rating-positive::before {
+            content: '';
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--blue);
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .rating-positive::after {
+            content: '';
+            position: absolute;
+            width: 5px;
+            height: 8px;
+            border: 2px solid var(--blue);
+            border-top: none;
+            border-left: none;
+            transform: rotate(45deg);
+            margin-left: 4px;
+            margin-top: 2px;
+        }
+
+        .rating-negative::before {
+            content: '';
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--gray-400);
+            border-radius: 50%;
+        }
+
+        .rating-negative::after {
+            content: '';
+            width: 10px;
+            height: 2px;
+            background: var(--gray-400);
+            margin-left: 3px;
+        }
+
+        .rating-total {
+            color: var(--blue);
+            font-weight: 700;
+            font-size: 17px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .rating-total::before {
+            content: '';
+            width: 16px;
+            height: 16px;
+            background: var(--blue);
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+        }
+
+        .participants-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .participant-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border-radius: 20px;
+            padding: 18px;
+            border: 0.5px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .participant-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 122, 255, 0.1), transparent);
+            transition: left 0.6s;
+        }
+
+        .participant-card:active::before {
+            left: 100%;
+        }
+
+        .participant-card:active {
+            transform: scale(0.98);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .participant-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .participant-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            overflow: auto;
+            animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            margin: 0;
+            padding: 24px;
+            border-radius: 28px 28px 0 0;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            border-top: 0.5px solid rgba(255, 255, 255, 0.1);
+            animation: slideUp 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+            position: relative;
+        }
+
+        .modal-drag-handle {
+            width: 36px;
+            height: 5px;
+            background: var(--gray-600);
+            border-radius: 3px;
+            margin: -12px auto 20px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 0.5px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-header h2 {
+            color: var(--white);
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .close {
+            color: var(--gray-400);
+            font-size: 32px;
+            font-weight: 300;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            line-height: 1;
+        }
+
+        .close:active {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(0.9) rotate(90deg);
+        }
+
+        .review-form {
+            margin-bottom: 28px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 0.5px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .review-form textarea {
+            width: 100%;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 0.5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            font-size: 17px;
+            font-family: inherit;
+            resize: none;
+            min-height: 120px;
+            margin-bottom: 16px;
+            outline: none;
+            color: var(--white);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .review-form textarea:focus {
+            border-color: var(--blue);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1);
+        }
+
+        .review-form textarea::placeholder {
+            color: var(--gray-400);
+        }
+
+        .review-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .review-buttons .btn {
+            width: 100%;
+        }
+
+        .reviews-list {
+            margin-top: 24px;
+        }
+
+        .reviews-list h3 {
+            color: var(--white);
+            margin-bottom: 16px;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .review-item {
+            padding: 18px;
+            margin-bottom: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border-left: 3px solid var(--blue);
+            animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .review-item.positive {
+            border-left-color: var(--blue);
+        }
+
+        .review-item.negative {
+            border-left-color: var(--gray-500);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .review-author {
+            font-weight: 600;
+            color: var(--blue);
+            font-size: 16px;
+        }
+
+        .review-date {
+            color: var(--gray-400);
+            font-size: 14px;
+        }
+
+        .review-text {
+            color: var(--white);
+            line-height: 1.5;
+            font-size: 16px;
+        }
+
+        .no-reviews {
+            text-align: center;
+            color: var(--gray-400);
+            padding: 32px;
+            font-size: 16px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 48px;
+            color: var(--gray-400);
+            font-size: 16px;
+        }
+
+        .error {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--white);
+            padding: 16px;
+            border-radius: 16px;
+            margin: 20px 0;
+            border-left: 3px solid var(--gray-500);
+            font-size: 15px;
+        }
+
+        .user-profile-header {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 28px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 0.5px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-profile-avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+        }
+
+        .user-profile-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-profile-info h3 {
+            color: var(--white);
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            letter-spacing: -0.3px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-600);
+            border-radius: 2px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-500);
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                max-width: 600px;
+                margin: 0 auto;
+            }
+
+            .top-section {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .modal-content {
+                border-radius: 28px;
+                max-width: 540px;
+                margin: auto;
+            }
+
+            .modal.active {
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-container">
+            <div class="loading-spinner"></div>
+            <img src="https://sun9-78.userapi.com/s/v1/ig2/vKhX7LvLN3hCazDkH3dRrGF1nEK44njK2dxYD6_Yj408kQUp3ZPnXrYIgO0Y87GSp7ZbaDl9kAMTEfvEtTyK3Zn3.jpg?quality=95&as=32x32,48x48,72x72,108x108,160x160,240x240,360x360,480x480,540x540,640x640,720x720,960x960&from=bu&cs=960x0" alt="Loading" class="loading-image">
+        </div>
+        <div class="loading-text">Загрузка...</div>
+    </div>
+
+    <div class="container" id="mainContainer" style="display: none;">
+        <div class="header">
+            <h1>NAKUR SYSTEM</h1>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('main')">Главная</div>
+            <div class="tab" onclick="switchTab('tops')">Топы</div>
+        </div>
+
+        <div class="tab-content active" id="mainTab">
+            <div class="search-section">
+                <div class="search-box">
+                    <div class="search-input-wrapper">
+                        <div class="search-icon"></div>
+                        <input type="text" class="search-input" id="searchInput" placeholder="Поиск по имени или username...">
+                    </div>
+                </div>
+                <div class="search-results" id="searchResults"></div>
+            </div>
+
+            <div class="participants-section">
+                <div class="participants-list" id="participantsList">
+                    <div class="loading">Загрузка участников...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="topsTab">
+            <div class="top-section">
+                <div class="top-card">
+                    <h2>Красавчики</h2>
+                    <div id="topPositive"></div>
+                </div>
+                <div class="top-card">
+                    <h2>Хуесосы</h2>
+                    <div id="topNegative"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <div class="modal-drag-handle"></div>
+            <div class="modal-header">
+                <h2 id="modalUserName">Профиль участника</h2>
+                <span class="close" onclick="closeModal()">×</span>
+            </div>
+            <div id="modalUserContent"></div>
+        </div>
+    </div>
+
+    <script>
+        let tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+        }
+
+        const CONFIG = {
+            API_URL: 'https://nacur.onrender.com/api',
+            ADMIN_CHAT_IDS: ['920945194', '8050542983'],
+            SPAM_THRESHOLD: 10,
+            SPAM_TIME_WINDOW: 60000
+        };
+
+        let users = [];
+        let reviews = {};
+        let currentUserId = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            initTelegramUser();
+            await loadData();
+            setupEventListeners();
+            hideLoading();
+        });
+
+        function hideLoading() {
+            setTimeout(() => {
+                const loadingScreen = document.getElementById('loadingScreen');
+                const mainContainer = document.getElementById('mainContainer');
+                loadingScreen.classList.add('hidden');
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                    mainContainer.style.display = 'block';
+                }, 600);
+            }, 2000);
+        }
+
+        function initTelegramUser() {
+            if (tg && tg.initDataUnsafe?.user) {
+                const user = tg.initDataUnsafe.user;
+                currentUserId = String(user.id);
+            } else {
+                currentUserId = '1';
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            if (tabName === 'main') {
+                document.querySelectorAll('.tab')[0].classList.add('active');
+                document.getElementById('mainTab').classList.add('active');
+            } else {
+                document.querySelectorAll('.tab')[1].classList.add('active');
+                document.getElementById('topsTab').classList.add('active');
+                updateTopLists();
+            }
+
+            if (tg && tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light');
+            }
+        }
+
+        function setupEventListeners() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    searchUsers();
+                }
+            });
+
+            window.onclick = (event) => {
+                const modal = document.getElementById('userModal');
+                if (event.target === modal) {
+                    closeModal();
+                }
+            };
+
+            let startY = 0;
+            let currentY = 0;
+            const modalContent = document.querySelector('.modal-content');
+            
+            modalContent?.addEventListener('touchstart', (e) => {
+                startY = e.touches[0].clientY;
+            });
+
+            modalContent?.addEventListener('touchmove', (e) => {
+                currentY = e.touches[0].clientY;
+                const diff = currentY - startY;
+                if (diff > 0) {
+                    modalContent.style.transform = `translateY(${diff}px)`;
+                }
+            });
+
+            modalContent?.addEventListener('touchend', () => {
+                if (currentY - startY > 100) {
+                    closeModal();
+                }
+                modalContent.style.transform = '';
+            });
+        }
+
+        async function loadData() {
+            try {
+                const usersResponse = await fetch(`${CONFIG.API_URL}/users`);
+                users = await usersResponse.json();
+
+                const reviewsResponse = await fetch(`${CONFIG.API_URL}/reviews`);
+                reviews = await reviewsResponse.json();
+
+                displayParticipants();
+                updateTopLists();
+            } catch (error) {
+                console.error('Ошибка загрузки данных:', error);
+                document.getElementById('participantsList').innerHTML = 
+                    '<div class="error">Ошибка загрузки данных. Проверьте подключение к серверу.</div>';
+            }
+        }
+
+        function displayParticipants() {
+            const list = document.getElementById('participantsList');
+            
+            if (users.length === 0) {
+                list.innerHTML = '<div class="loading">Участники не найдены</div>';
+                return;
+            }
+
+            const sortedUsers = [...users].sort((a, b) => {
+                const ratingA = getUserRating(getUserId(a));
+                const ratingB = getUserRating(getUserId(b));
+                return ratingB.total - ratingA.total;
+            });
+
+            list.innerHTML = sortedUsers.map((user, index) => {
+                const userId = getUserId(user);
+                const rating = getUserRating(userId);
+                const fullName = `${user.first_name} ${user.last_name || ''}`.trim();
+                const profileLink = user.username ? `https://t.me/${user.username}` : `tg://user?id=${userId}`;
+
+                return `
+                    <div class="participant-card" onclick="openUserModal('${userId}')" style="animation-delay: ${index * 0.03}s">
+                        <div class="participant-header">
+                            <img src="${user.photo_100 || user.photo_url || 'https://via.placeholder.com/100'}" alt="${fullName}" class="avatar" onerror="this.src='https://via.placeholder.com/100'">
+                            <div class="participant-details">
+                                <div class="user-name">${fullName}</div>
+                                ${user.username ? `<a href="${profileLink}" target="_blank" class="user-link" onclick="event.stopPropagation()">@${user.username}</a>` : ''}
+                            </div>
+                        </div>
+                        <div class="rating-badge">
+                            <span class="rating-item rating-positive">${rating.positive}</span>
+                            <span class="rating-item rating-negative">${rating.negative}</span>
+                            <span class="rating-total">${rating.total}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getUserId(user) {
+            return String(user.chat_id || user.id);
+        }
+
+        function getUserRating(userId) {
+            const userReviews = reviews[userId] || {};
+            let positive = 0;
+            let negative = 0;
+
+            Object.values(userReviews).forEach(review => {
+                if (review.type === 'positive') positive++;
+                else if (review.type === 'negative') negative++;
+            });
+
+            return {
+                positive,
+                negative,
+                total: positive - negative
+            };
+        }
+
+        function updateTopLists() {
+            const usersWithRating = users.map(user => ({
+                ...user,
+                rating: getUserRating(getUserId(user))
+            }));
+
+            const topPositive = [...usersWithRating]
+                .sort((a, b) => b.rating.total - a.rating.total)
+                .slice(0, 3);
+
+            const topNegative = [...usersWithRating]
+                .sort((a, b) => a.rating.total - b.rating.total)
+                .slice(0, 3);
+
+            displayTopList('topPositive', topPositive);
+            displayTopList('topNegative', topNegative);
+        }
+
+        function displayTopList(containerId, topUsers) {
+            const container = document.getElementById(containerId);
+            
+            if (topUsers.length === 0) {
+                container.innerHTML = '<div class="no-reviews">Нет данных</div>';
+                return;
+            }
+
+            container.innerHTML = topUsers.map((user, index) => {
+                const userId = getUserId(user);
+                const fullName = `${user.first_name} ${user.last_name || ''}`.trim();
+                const profileLink = user.username ? `https://t.me/${user.username}` : `tg://user?id=${userId}`;
+                const ranks = ['1', '2', '3'];
+
+                return `
+                    <div class="top-item" onclick="openUserModal('${userId}')" style="animation-delay: ${index * 0.1}s">
+                        <span class="rank"><span class="rank-icon">${ranks[index]}</span></span>
+                        <img src="${user.photo_100 || user.photo_url || 'https://via.placeholder.com/100'}" alt="${fullName}" class="avatar" onerror="this.src='https://via.placeholder.com/100'">
+                        <div class="user-info">
+                            <div class="user-name">${fullName}</div>
+                            ${user.username ? `<a href="${profileLink}" target="_blank" class="user-link" onclick="event.stopPropagation()">@${user.username}</a>` : ''}
+                        </div>
+                        <div class="rating-badge">
+                            <span class="rating-item rating-positive">${user.rating.positive}</span>
+                            <span class="rating-item rating-negative">${user.rating.negative}</span>
+                            <span class="rating-total">${user.rating.total}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function searchUsers() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const resultsContainer = document.getElementById('searchResults');
+
+            if (!query) {
+                resultsContainer.classList.remove('active');
+                return;
+            }
+
+            const filtered = users.filter(user => {
+                const fullName = `${user.first_name} ${user.last_name || ''}`.toLowerCase();
+                const username = (user.username || '').toLowerCase();
+                return fullName.includes(query) || username.includes(query);
+            });
+
+            if (filtered.length === 0) {
+                resultsContainer.innerHTML = '<div class="search-result-item">Ничего не найдено</div>';
+            } else {
+                resultsContainer.innerHTML = filtered.map(user => {
+                    const userId = getUserId(user);
+                    const fullName = `${user.first_name} ${user.last_name || ''}`.trim();
+                    const profileLink = user.username ? `https://t.me/${user.username}` : `tg://user?id=${userId}`;
+                    return `
+                        <div class="search-result-item" onclick="openUserModal('${userId}'); document.getElementById('searchResults').classList.remove('active');">
+                            <img src="${user.photo_100 || user.photo_url || 'https://via.placeholder.com/100'}" alt="${fullName}" class="avatar" onerror="this.src='https://via.placeholder.com/100'">
+                            <div class="user-info">
+                                <div class="user-name">${fullName}</div>
+                                ${user.username ? `<a href="${profileLink}" target="_blank" class="user-link" onclick="event.stopPropagation()">@${user.username}</a>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            resultsContainer.classList.add('active');
+        }
+
+        async function openUserModal(userId) {
+            const user = users.find(u => getUserId(u) === userId);
+            if (!user) return;
+
+            const rating = getUserRating(userId);
+            const fullName = `${user.first_name} ${user.last_name || ''}`.trim();
+            const profileLink = user.username ? `https://t.me/${user.username}` : `tg://user?id=${userId}`;
+            const userReviews = reviews[userId] || {};
+            const reviewsList = Object.values(userReviews);
+
+            const existingReview = userReviews[currentUserId];
+            const canReview = !existingReview || existingReview.type === 'negative';
+
+            document.getElementById('modalUserName').textContent = fullName;
+            
+            const content = `
+                <div class="user-profile-header">
+                    <img src="${user.photo_100 || user.photo_url || 'https://via.placeholder.com/100'}" alt="${fullName}" class="user-profile-avatar" onerror="this.src='https://via.placeholder.com/100'">
+                    <div class="user-profile-info">
+                        <h3>${fullName}</h3>
+                        ${user.username ? `<a href="${profileLink}" target="_blank" class="user-link">@${user.username}</a>` : ''}
+                        <div class="rating-badge" style="margin-top: 12px;">
+                            <span class="rating-item rating-positive">${rating.positive}</span>
+                            <span class="rating-item rating-negative">${rating.negative}</span>
+                            <span class="rating-total">${rating.total}</span>
+                        </div>
+                    </div>
+                </div>
+
+                ${canReview ? `
+                    <div class="review-form">
+                        <textarea id="reviewText" placeholder="Оставьте отзыв (необязательно)"></textarea>
+                        <div class="review-buttons">
+                            <button class="btn btn-positive" onclick="submitReview('${userId}', 'positive')">
+                                Положительный отзыв
+                            </button>
+                            <button class="btn btn-negative" onclick="submitReview('${userId}', 'negative')">
+                                Отрицательный отзыв
+                            </button>
+                        </div>
+                    </div>
+                ` : `
+                    <div class="review-form">
+                        <p style="margin-bottom: 16px; color: var(--gray-400); font-size: 15px;">Вы уже оставили отзыв этому пользователю.</p>
+                        ${existingReview.type === 'negative' ? `
+                            <button class="btn btn-positive" onclick="changeReviewToPositive('${userId}')">
+                                Изменить на положительный
+                            </button>
+                        ` : ''}
+                        <button class="btn btn-secondary" onclick="deleteReview('${userId}')" style="margin-top: 12px;">
+                            Удалить отзыв
+                        </button>
+                    </div>
+                `}
+
+                <div class="reviews-list">
+                    <h3>Отзывы (${reviewsList.length})</h3>
+                    ${reviewsList.length === 0 ? '<div class="no-reviews">Пока нет отзывов</div>' : ''}
+                    ${reviewsList.map((review, index) => {
+                        const reviewUser = users.find(u => getUserId(u) === review.authorId);
+                        const reviewUserName = reviewUser ? `${reviewUser.first_name} ${reviewUser.last_name || ''}`.trim() : 'Неизвестный';
+                        const reviewDate = new Date(review.date).toLocaleDateString('ru-RU');
+                        return `
+                            <div class="review-item ${review.type}" style="animation-delay: ${index * 0.05}s">
+                                <div class="review-header">
+                                    <span class="review-author">${reviewUserName}</span>
+                                    <span class="review-date">${reviewDate}</span>
+                                </div>
+                                ${review.text ? `<div class="review-text">${review.text}</div>` : ''}
+                                ${review.authorId === currentUserId ? `
+                                    <button class="btn btn-secondary" onclick="deleteReview('${userId}')" style="margin-top: 12px; padding: 12px 20px; font-size: 15px;">
+                                        Удалить мой отзыв
+                                    </button>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            document.getElementById('modalUserContent').innerHTML = content;
+            const modal = document.getElementById('userModal');
+            modal.classList.add('active');
+            
+            if (tg && tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light');
+            }
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('userModal');
+            modal.classList.remove('active');
+            
+            if (tg && tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light');
+            }
+        }
+
+        async function submitReview(userId, type) {
+            if (checkSpam()) {
+                if (tg && tg.showAlert) {
+                    tg.showAlert('Обнаружена подозрительная активность. Вы были исключены из группы.');
+                } else {
+                    alert('Обнаружена подозрительная активность. Вы были исключены из группы.');
+                }
+                if (tg && tg.close) {
+                    tg.close();
+                }
+                return;
+            }
+
+            const text = document.getElementById('reviewText')?.value.trim() || '';
+            const review = {
+                type,
+                text,
+                authorId: currentUserId,
+                date: new Date().toISOString()
+            };
+
+            try {
+                const response = await fetch(`${CONFIG.API_URL}/reviews`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ userId, review })
+                });
+
+                if (response.ok) {
+                    reviews[userId] = reviews[userId] || {};
+                    reviews[userId][currentUserId] = review;
+                    
+                    if (tg && tg.HapticFeedback) {
+                        tg.HapticFeedback.notificationOccurred('success');
+                    }
+                    
+                    displayParticipants();
+                    updateTopLists();
+                    openUserModal(userId);
+                }
+            } catch (error) {
+                console.error('Ошибка сохранения отзыва:', error);
+            }
+        }
+
+        async function changeReviewToPositive(userId) {
+            if (!reviews[userId] || !reviews[userId][currentUserId]) return;
+
+            reviews[userId][currentUserId].type = 'positive';
+            
+            try {
+                await fetch(`${CONFIG.API_URL}/reviews`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        userId, 
+                        review: reviews[userId][currentUserId] 
+                    })
+                });
+
+                if (tg && tg.HapticFeedback) {
+                    tg.HapticFeedback.impactOccurred('medium');
+                }
+                
+                displayParticipants();
+                updateTopLists();
+                openUserModal(userId);
+            } catch (error) {
+                console.error('Ошибка изменения отзыва:', error);
+            }
+        }
+
+        async function deleteReview(userId) {
+            if (!reviews[userId] || !reviews[userId][currentUserId]) return;
+
+            try {
+                const response = await fetch(`${CONFIG.API_URL}/reviews/${userId}/${currentUserId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    delete reviews[userId][currentUserId];
+                    if (Object.keys(reviews[userId]).length === 0) {
+                        delete reviews[userId];
+                    }
+                    
+                    if (tg && tg.HapticFeedback) {
+                        tg.HapticFeedback.impactOccurred('light');
+                    }
+                    
+                    displayParticipants();
+                    updateTopLists();
+                    openUserModal(userId);
+                }
+            } catch (error) {
+                console.error('Ошибка удаления отзыва:', error);
+            }
+        }
+
+        function checkSpam() {
+            const now = Date.now();
+            const recentReviews = [];
+
+            Object.values(reviews).forEach(userReviews => {
+                Object.values(userReviews).forEach(review => {
+                    if (review.authorId === currentUserId) {
+                        const reviewTime = new Date(review.date).getTime();
+                        if (now - reviewTime < CONFIG.SPAM_TIME_WINDOW) {
+                            recentReviews.push(review);
+                        }
+                    }
+                });
+            });
+
+            return recentReviews.length >= CONFIG.SPAM_THRESHOLD;
+        }
+    </script>
+</body>
+</html>
